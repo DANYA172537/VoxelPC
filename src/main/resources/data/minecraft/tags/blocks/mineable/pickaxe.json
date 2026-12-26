@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "voxelpc:tower",
+    "voxelpc:monitor",
+    "voxelpc:keyboard"
+  ]
+}

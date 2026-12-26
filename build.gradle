@@ -1,0 +1,54 @@
+plugins {
+    id 'net.minecraftforge.gradle' version '6.0.54'
+}
+version = '1.7.3'
+group = 'ua.voxelpc'
+base { archivesName = 'VoxelPC-1.20.1-forge' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'info'
+            property 'forge.enabledGameTestNamespaces', 'voxelpc'
+            mods { voxelpc { source sourceSets.main } }
+        }
+        client {}
+        server { args '--nogui' }
+        gameTestServer {}
+    }
+}
+dependencies { minecraft 'net.minecraftforge:forge:1.20.1-47.4.28' }
+tasks.named('jar').configure { from 'LICENSE'; finalizedBy 'reobfJar' }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+if (project.hasProperty('testWorld')) {
+    sourceSets.main.java.srcDir 'src/gametest/java'
+    sourceSets.main.resources.srcDir 'src/gametest/resources'
+}
+if (project.hasProperty('smoke')) {
+    sourceSets.main.java.srcDir 'src/smoke/java'
+    minecraft.runs.client {
+        workingDirectory project.file('run-smoke-173')
+        args '--width', '1120', '--height', '660'
+        jvmArgs '-Xmx2304m', '-XX:ActiveProcessorCount=3'
+    }
+}
+tasks.register('testRfb', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'ua.voxelpc.client.RfbTest'
+}
+check.dependsOn 'testRfb'
+tasks.register('testFlash', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'ua.voxelpc.FlashStoreTest'
+}
+check.dependsOn 'testFlash'
+tasks.register('testDhcp', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'ua.voxelpc.DhcpTest'
+}
+check.dependsOn 'testDhcp'

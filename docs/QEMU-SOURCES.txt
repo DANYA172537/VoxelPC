@@ -1,0 +1,26 @@
+VoxelPC 1.7.3 - bundled Windows x64 QEMU components
+QEMU 11.2.0 (v11.2.0-12142-g6a538989ad), Windows build 2026-12-18 by Stefan Weil.
+QEMU is a separate executable. Files in this directory come from the unmodified Windows
+build, limited to the x86_64 emulator, qemu-img, Windows dependencies, firmware and keymaps.
+The mod starts QEMU only when the player selects Start PC. The Windows installer is not run.
+The components retain their original licenses. See COPYING, COPYING.LIB, README.rst and
+share/edk2-licenses.txt. Firmware and third-party libraries retain their respective licenses.
+
+Release and original checksums
+https://qemu.weilnetz.de/w64/
+https://qemu.weilnetz.de/w64/qemu-w64-setup-20261218.exe
+https://qemu.weilnetz.de/w64/qemu-w64-setup-20261218.sha512
+Installer SHA-512
+ce9e978ccf715a9cb987c7097ce7e99eb60567af771672eb215895943e89e3e0fa86dafa21394cd4dcfcb9b3f796515c43daa3dd1bef8983917bcc0466a6d2c8
+
+Source repositories and build recipes
+https://github.com/stefanweil/qemu/tree/6a538989ad
+https://repo.or.cz/qemu/weil.git
+https://gitlab.com/qemu-project/qemu/-/tree/v11.2.0
+https://github.com/msys2/MINGW-packages
+https://packages.msys2.org/
+https://www.seabios.org/
+https://github.com/tianocore/edk2
+https://github.com/ipxe/ipxe
+The separate EDK II variable store in voxelpc/edk2-i386-vars.fd comes from
+https://github.com/qemu/qemu/blob/v9.2.0/pc-bios/edk2-i386-vars.fd.bz2

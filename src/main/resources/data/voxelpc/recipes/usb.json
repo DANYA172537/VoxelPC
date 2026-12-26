@@ -1,0 +1,11 @@
+{
+  "type":"minecraft:crafting_shaped",
+  "pattern":[" I ","CRC"," B "],
+  "key":{
+    "I":{"item":"minecraft:iron_ingot"},
+    "C":{"item":"minecraft:copper_ingot"},
+    "R":{"item":"minecraft:redstone"},
+    "B":{"item":"minecraft:black_dye"}
+  },
+  "result":{"item":"voxelpc:usb"}
+}

@@ -1,0 +1,15 @@
+/.gradle/
+/build/
+/run/
+/run-smoke*/
+/.idea/
+/.vscode/
+*.iml
+*.log
+*.qcow2
+*.iso
+*.env
+/examples/bootlab/tools/
+/examples/bootlab/bootlab.bin
+/examples/bootlab/bootlab.img
+/src/main/resources/voxelpc/runtime/

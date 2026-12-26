@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "voxelpc:block/tower",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "voxelpc:block/tower",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "voxelpc:block/tower",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "voxelpc:block/tower",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "voxelpc:block/monitor",
+  "textures": {
+    "glass": "voxelpc:block/boot"
+  }
+}
