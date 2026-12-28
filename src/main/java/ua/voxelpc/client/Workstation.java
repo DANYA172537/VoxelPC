@@ -15,6 +15,7 @@ import ua.voxelpc.*;
 
 @Mod.EventBusSubscriber(modid=VoxelPC.ID, value=Dist.CLIENT)
 public final class Workstation {
+    static final String VOXELOS = VirtualPC.VOXELOS;
     static volatile VirtualPC vm;
     static BlockPos location;
     private static boolean hooked;
@@ -66,7 +67,7 @@ public final class Workstation {
     }
     static void installExample(VirtualPC vm) throws IOException {
         Files.createDirectories(vm.media);
-        Path os=vm.media.resolve("VoxelOS-0.3.img");
+        Path os=vm.media.resolve(VOXELOS);
         if(Files.notExists(os,LinkOption.NOFOLLOW_LINKS)) {
             try(var in=Workstation.class.getResourceAsStream("/voxelpc/voxelos.img")) {
                 if(in!=null) Files.copy(in,os);

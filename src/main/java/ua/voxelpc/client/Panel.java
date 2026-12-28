@@ -56,6 +56,7 @@ abstract class Panel extends Screen {
         Key(int x,int y,int w,int h,Component name,int color,Runnable action) {
             super(x,y,w,h,name,b -> action.run(),DEFAULT_NARRATION);
             bg=color;
+            setTooltipDelay(700);
         }
         @Override protected void renderWidget(GuiGraphics g,int mx,int my,float tick) {
             int x=getX(),y=getY(),w=getWidth(),h=getHeight();

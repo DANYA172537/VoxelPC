@@ -6,3 +6,8 @@ gradlew.bat text eol=crlf
 *.nbt binary
 *.png binary
 *.jar binary
+docs/QEMU-SOURCES.txt -text whitespace=cr-at-eol
+docs/win64.index -text
+native/guest/** -text
+src/main/resources/** -text
+LICENSE text eol=lf

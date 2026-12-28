@@ -20,18 +20,23 @@ import static org.lwjgl.glfw.GLFW.GLFW_KEY_F8;
 @Mod.EventBusSubscriber(modid="voxelpc",value=Dist.CLIENT)
 public final class Smoke {
   static int stage,ticks,readyTicks;
-  static final String IMAGE="VoxelOS-0.3.img";
-  static Button button(SetupScreen screen,String name) {
+  static final String IMAGE=VirtualPC.VOXELOS;
+  static Button button(Panel screen,String name) {
     for(var child:screen.children())
       if(child instanceof Button b && b.visible && name.equals(b.getMessage().getString())) return b;
     return null;
+  }
+  static void click(Panel screen,String name) {
+    Button b=button(screen,name);
+    if(b==null || !b.active) throw new AssertionError("Missing button "+name);
+    b.onPress();
   }
   static boolean desktop() {
     var vm=Workstation.vm;
     var f=vm==null?null:Video.frame(vm);
     // VoxelOS draws its taskbar last. QEMU also uses 640x480 before the BIOS loads.
     return f!=null && f.width()==640 && f.height()==480 &&
-        (f.pixel(440*640)&0xffffff)==0xe0edfc && (f.pixel(432*640+600)&0xffffff)==0xffffff;
+        (f.pixel(440*640)&0xffffff)==0xe0edfc;
   }
   static void fail(Minecraft mc,String reason) {
     var vm=Workstation.vm;
@@ -50,7 +55,7 @@ public final class Smoke {
   @SubscribeEvent public static void tick(TickEvent.ClientTickEvent event) {
     if(event.phase!=TickEvent.Phase.END) return;
     var mc=Minecraft.getInstance(); ticks++;
-    if(stage>=8) return;
+    if(stage==8 || stage==9) return;
     if(ticks>switch(stage){case 0,1->3600;case 3->1800;case 4->1000;default->450;}) {
       fail(mc,"timeout");return;
     }
@@ -88,8 +93,16 @@ public final class Smoke {
       if(button(s,IMAGE)==null) { fail(mc,"Expected default "+IMAGE); return; }
       System.out.println("VPC default "+IMAGE+" runtime "+s.vm.executable());
       snap(mc,"setup");
-      s.mouseClicked(start.getX()+start.getWidth()/2,start.getY()+start.getHeight()/2,0);
-      next(4);
+      click(s,Panel.t("browse").getString());next(10);
+    } else if(stage==10 && ticks>12 && mc.screen instanceof MediaScreen s) {
+      snap(mc,"media");s.onClose();next(11);
+    } else if(stage==11 && ticks>8 && mc.screen instanceof SetupScreen s) {
+      click(s,Panel.t("profiles").getString());next(12);
+    } else if(stage==12 && ticks>12 && mc.screen instanceof PresetsScreen s) {
+      snap(mc,"profiles");click(s,"VoxelOS "+BootMenu.PROFILES.get(0).specs());next(13);
+    } else if(stage==13 && ticks>12 && mc.screen instanceof SetupScreen s) {
+      if(button(s,"128 MiB")==null || button(s,IMAGE)==null) { fail(mc,"Preset");return; }
+      click(s,Panel.t("start").getString());next(4);
     } else if(stage==4) {
       if(ticks>15 && (Workstation.vm==null || !Workstation.vm.active())) {
         fail(mc,"Guest did not start");return;
@@ -98,11 +111,28 @@ public final class Smoke {
         System.out.println("VPC VoxelOS 640x480 desktop detected");next(5);
       }
     } else if(stage==5 && ticks>25 && mc.screen instanceof DisplayScreen s && desktop()) {
-      snap(mc,"guest");s.keyPressed(GLFW_KEY_F8,0,0);next(6);
-    } else if(stage==6 && ticks>30 && mc.screen==null && desktop()) {
+      snap(mc,"guest");click(s,Panel.t("view.keys").getString());next(14);
+    } else if(stage==14 && ticks>12 && mc.screen instanceof DisplayScreen s) {
+      snap(mc,"tray");click(s,"F5");next(15);
+    } else if(stage==15 && ticks>22 && mc.screen instanceof DisplayScreen s) {
+      snap(mc,"calc");click(s,Panel.t("view.fit").getString());next(16);
+    } else if(stage==16 && ticks>12 && mc.screen instanceof DisplayScreen s) {
+      snap(mc,"pixel");s.keyPressed(GLFW_KEY_F8,0,0);next(6);
+    } else if(stage==6 && ticks>30 && mc.screen==null) {
       snap(mc,"live");Workstation.vm.shutdown();next(7);
     } else if(stage==7 && ticks>40 && !Workstation.vm.active()) {
       if(Workstation.vm.state()!=VirtualPC.State.OFF) { fail(mc,"Guest shutdown failed");return; }
+      mc.setScreen(new SetupScreen(Workstation.vm));next(17);
+    } else if(stage==17 && ticks>10 && mc.screen instanceof SetupScreen s) {
+      click(s,Panel.t("drives").getString());next(18);
+    } else if(stage==18 && ticks>12 && mc.screen instanceof DiskScreen s) {
+      click(s,Panel.t("copy.save").getString());next(19);
+    } else if(stage==19 && ticks>16 && mc.screen instanceof DiskScreen s && !s.vm.maintaining()) {
+      if(!s.vm.backups.status().equals("saved")) { fail(mc,"Backup failed");return; }
+      snap(mc,"disks");click(s,Panel.t("copy.restore").getString());
+      click(s,Panel.t("copy.confirm").getString());next(20);
+    } else if(stage==20 && ticks>15 && mc.screen instanceof DiskScreen s && !s.vm.maintaining()) {
+      if(!s.vm.backups.status().equals("restored")) { fail(mc,"Restore failed");return; }
       System.out.println("VPC SMOKE COMPLETE");next(8);mc.stop();
     }
   }

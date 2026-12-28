@@ -11,6 +11,7 @@ import static java.nio.file.LinkOption.NOFOLLOW_LINKS;
 
 /** A single user-started QEMU process. No command line or image ever comes from the server. */
 public final class VirtualPC {
+    static final String VOXELOS = "VoxelOS-0.4.img";
     public enum Boot { DISK, ISO, FLOPPY, RAW }
     static final int MAX_CPUS = 8;
     static final boolean WINDOWS = File.separatorChar == '\\';
@@ -42,6 +43,8 @@ public final class VirtualPC {
     private volatile Path embedded;
     private volatile boolean stop;
     private final Object monitorLock = new Object();
+    final DiskStore backups;
+    boolean maintaining() { return backups.busy(); }
 
     public VirtualPC(Path game, UUID id) {
         this.id = id;
@@ -50,6 +53,7 @@ public final class VirtualPC {
         home = root.resolve("machines").resolve(id.toString());
         disk = home.resolve("system.qcow2");
         log = home.resolve("qemu.log");
+        backups = new DiskStore(this);
     }
 
     public State state() { return state; }
@@ -116,7 +120,7 @@ public final class VirtualPC {
     }
     interface NetworkAdapter { Closeable connect(List<String> args) throws IOException; }
     synchronized void start(Choice choice,long capacity,UsbBridge.Transfer usb,NetworkAdapter adapter) {
-        if (active()) return;
+        if (active() || maintaining()) return;
         accelerator = choice.whpx ? "WHPX" : "TCG";
         error = ""; stop = false; state = State.STARTING;
         Thread worker = new Thread(() -> run(choice,capacity,usb,adapter), "VoxelPC / QEMU");
@@ -179,6 +183,7 @@ public final class VirtualPC {
         String failure = "";
         Process child = null;
         Rfb rfb = null;
+        Closeable lease = null;
         try {
             Path bin = prepareRuntime().get();
             if (bin == null) throw new IOException("QEMU x86_64 missing");
@@ -190,7 +195,8 @@ public final class VirtualPC {
             if (choice.boot != Boot.DISK && (image == null || !image.getParent().equals(media)
                 || !Files.isRegularFile(image,NOFOLLOW_LINKS) || type(image) == null))
                 throw new IOException("Select an image in voxelpc/images");
-            Files.createDirectories(home);
+            lease = backups.lock();
+            if (backups.interrupted()) throw new IOException("Finish the interrupted restore in Disk tools");
             Files.writeString(log, "VoxelPC / "+choice.boot+" / "+choice.ram+" MiB / "+
                 choice.cpus+" vCPU / "+accelerator+" / NIC: "+choice.nic()+"\n",StandardCharsets.UTF_8);
             createDisk(bin,choice.size);
@@ -215,6 +221,10 @@ public final class VirtualPC {
                     order += ",once=d";
                 }
                 case FLOPPY -> {
+                    if (image.getFileName().toString().equals(VOXELOS) && backups.isBundledOS(image)) {
+                        Path personal = backups.personalDisk();
+                        Collections.addAll(args,"-drive","if=ide,index=1,format=raw,file="+path(personal));
+                    }
                     Path floppy = image;
                     if (Files.size(image) < 368640) {
                         floppy = home.resolve("boot-floppy.img");
@@ -242,7 +252,8 @@ public final class VirtualPC {
             }
             if (stop) return;
             if (rfb == null || !child.isAlive()) throw new IOException("QEMU start failed / qemu.log");
-            if (choice.boot==Boot.FLOPPY && image.getFileName().toString().equalsIgnoreCase("VoxelOS-0.3.img"))
+            if (choice.boot==Boot.FLOPPY && (image.getFileName().toString().equalsIgnoreCase("VoxelOS-0.3.img")
+                    || image.getFileName().toString().equals(VOXELOS)))
                 rfb.voxelMouse();
             remote = rfb;
             state = State.RUNNING;
@@ -259,6 +270,7 @@ public final class VirtualPC {
             if (bridge!=null) bridge.close();
             if (lan!=null) try { lan.close(); } catch (IOException ignored) {}
             process = null;
+            if (lease != null) try { lease.close(); } catch (IOException ignored) {}
             error = failure;
             state = failure.isEmpty() ? State.OFF : State.ERROR;
         }

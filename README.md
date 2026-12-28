@@ -2,56 +2,75 @@
 
 Build a PC in Minecraft Java Edition, boot VoxelOS or your own x86 operating system with QEMU, and press **F8** to step away while the desktop stays visible on the in-game monitor.
 
-**[Download VoxelPC 1.7.3 Alpha · JAR from Modrinth](https://cdn.modrinth.com/data/G4zilxPJ/versions/hEvX7R3U/VoxelPC-1.20.1-forge-1.7.3.jar)** · [English guide](MODRINTH.md) · [Українська інструкція](#uk) · [Changes](CHANGELOG.md)
+**[Download VoxelPC 1.8.0 Alpha · JAR from Modrinth](https://cdn.modrinth.com/data/G4zilxPJ/versions/Om9nP0jS/VoxelPC-1.20.1-forge-1.8.0.jar?mr_download_reason=standalone)** · [English guide](MODRINTH.md) · [Українська інструкція](#uk) · [Changes](CHANGELOG.md)
 
 ![VoxelPC tower, keyboard and monitor running VoxelOS inside Minecraft](docs/live.png)
 
 ## First boot
 
-1. Use **Minecraft Java 1.20.1**, **Forge 47.2 or later in the 47.x series** and **Java 17**. Place the JAR in `mods`. For multiplayer, install the same version on the server and all clients.
-2. In Creative, search for `VoxelPC`. Place the tower, monitor and keyboard within one block of each other. Right-click the tower.
-3. Keep `VoxelOS-0.3.img`, **BIOS** and **TCG** selected and click **Start PC**. Try **F3** for network status or **F4** for temporary notes. Shut down the guest before leaving the world.
+1. Use **Minecraft Java 1.20.1**, **Forge 47.2 or later in the 47.x series** and **Java 17**. Back up your worlds and `voxelpc/machines`. Keep just the 1.8.0 JAR in `mods`. Multiplayer needs the same mod on the server and all clients.
+2. In Creative, search for `VoxelPC`. Place a tower, then put the monitor and keyboard within one block of it. Right-click the tower.
+3. Press **P**, choose **VoxelOS** and click **Start PC**. This selects the new 0.4 floppy even on towers that remember an older image.
+4. Try **F4** for Notes, **F5** for Calculator and **F6** for Paint. Press **Ctrl+S** to save your notes, picture and theme to this tower's dedicated volume. Shut down the guest before leaving the world.
 
-The download includes QEMU for Windows x64. Other clients need a [local QEMU installation](https://www.qemu.org/download/). The mod runs a separate emulator process. Use trusted boot images and keep internet access off unless needed. Dedicated servers do not need QEMU.
+![VoxelOS 0.4 inside Minecraft](docs/guest.png)
 
-Virtual LAN is experimental. Virtual USB drives require a guest OS with USB storage support; VoxelOS 0.3 does not have that driver. Back up your world and `voxelpc/machines` before upgrading.
+Use **M** to search local boot images. During a session, **F7** toggles the toolbar, **F8** releases control and **F9** opens the guest key panel. Disk backups and restores require a powered-off PC.
 
-<details>
-<summary>VoxelOS 0.3 desktop and download verification</summary>
+The release includes QEMU for Windows x64. Other clients need a [local QEMU installation](https://www.qemu.org/download/). The mod launches a separate emulator process on the client. Choose trusted images and leave internet access off unless needed. Dedicated servers do not need QEMU. Virtual LAN is experimental. VoxelOS has no USB storage driver.
 
-![VoxelOS desktop with Files, Network and Notes](docs/guest.png)
+## Source and binary verification
 
-SHA-256 of `VoxelPC-1.20.1-forge-1.7.3.jar`:
+The [binary inventory](native/README.md) covers all 13 releases from 1.0.0 to 1.8.0. It includes [guest sources and rebuild instructions](native/guest/README.md), [verified QEMU and UEFI origins](native/third-party/README.md) and [release digests](native/versions.json).
+
+SHA-256 of the downloadable `VoxelPC-1.20.1-forge-1.8.0.jar`
 
 ```text
-9805d41295b06a9689f8fb067bfc9582620a0cde845e03848792c4d2be034141
+8e42001458afbd812405e58d30e7a99c158e553e6b4f39eb36fa7e1cdb47150d
 ```
-
-</details>
 
 ## Building from source
 
-Use JDK 17 and run `./gradlew build` (`.\gradlew.bat build` in PowerShell). The build runs the RFB, flash storage and DHCP checks. Look in `build/libs` for the JAR. A fresh checkout includes VoxelOS and Boot Lab and requires an external QEMU installation on the client.
+Use JDK 17 and the Gradle 8.8 wrapper. Run `./gradlew build` or `.\gradlew.bat build` in PowerShell. The build checks the remote display protocol, flash storage, DHCP, disk backups, display sizing and boot media menu. The JAR appears in `build/libs`. A fresh checkout includes the guest images and uses external QEMU.
 
-To include the Windows runtime, verify the download above, then copy the entire `voxelpc/runtime/` directory from that JAR into `src/main/resources/voxelpc/` before building. Preserve `win64.index`, the `win64` directory and all license notices. See [QEMU sources and build information](docs/QEMU-SOURCES.txt).
+To bundle the Windows runtime as in the release, first obtain the [exact QEMU installer](native/third-party/README.md) and 7-Zip. With Python 3.11+ and the installer in the parent folder, run the following from a clean checkout in PowerShell.
+
+```powershell
+python .\native\third-party\prepare_runtime.py --installer ..\qemu-w64-setup-20261218.exe --sevenzip "C:\Program Files\7-Zip\7z.exe"
+.\gradlew.bat build
+```
+
+The script verifies the installer and the selected components before staging them locally. It never runs the installer and refuses to overwrite an existing runtime. The guest and third-party checks compare individual files byte for byte. Build timestamps can change the whole JAR digest.
 
 The original mod code is available under the [MIT license](LICENSE). QEMU, firmware, libraries and the Gradle wrapper retain their own licenses. Generative AI wrote the original VoxelPC and VoxelOS code and documentation and helped create the in-game assets. The mod itself has no generative AI features.
 
 <a id="uk"></a>
 
-## VoxelPC 1.7.3 • комп’ютер усередині Minecraft
+## VoxelPC 1.8.0 • комп’ютер усередині Minecraft
 
 Minecraft Java Edition 1.20.1 · Forge 47.2 або новіша версія гілки 47.x · Java 17
 
-**На Windows x64 достатньо одного JAR.** До нього входять мод, VoxelOS 0.3, Boot Lab і QEMU 11.2.0 для Windows x64. Щоб побачити робочий стіл VoxelOS, не потрібно окремо встановлювати емулятор або шукати ISO.
+**На Windows x64 достатньо одного JAR.** До нього входять мод, VoxelOS 0.4, Boot Lab і QEMU 11.2.0 для Windows x64. Щоб побачити робочий стіл VoxelOS, не потрібно окремо встановлювати емулятор або шукати ISO.
 
 ## Встановлення й перший запуск
 
-1. Вимкни гостьові ОС і закрий Minecraft. Якщо оновлюєш мод, зроби копії світу та папки `minecraft/voxelpc/machines`. Поклади JAR версії 1.7.3 у папку `mods` замість 1.7.2. Залиш лише одну версію VoxelPC. Для мережевої гри встанови ту саму версію на сервері та в кожного гравця. Виділеному серверу QEMU не потрібен.
+1. Вимкни гостьові ОС і закрий Minecraft. Якщо оновлюєш мод, зроби копії світу та папки `minecraft/voxelpc/machines`. Поклади JAR версії 1.8.0 у папку `mods` замість 1.7.3. Залиш лише одну версію VoxelPC. Для мережевої гри встанови ту саму версію на сервері та в кожного гравця. Виділеному серверу QEMU не потрібен.
 2. У творчому меню знайди `VoxelPC`. Постав системний блок, а в межах одного блока від нього розмісти монітор і клавіатуру з мишею. Нижче є схема й рецепти для виживання.
 3. Натисни правою кнопкою миші по системному блоку. Клієнт перевірить, чи вже є локальний QEMU. Якщо його немає, у Windows x64 під час першого відкриття меню мод у фоновому режимі розпакує вбудований QEMU в окрему папку з номером версії всередині `minecraft/voxelpc/runtime/`. Усе відбувається локально, без завантаження з інтернету, запуску інсталятора чи прав адміністратора. Дочекайся готовності кнопки запуску.
-4. Для нового ПК за замовчуванням вибрано **VoxelOS-0.3.img**, **BIOS** і **TCG**. На вже налаштованому ПК перевір вибраний образ. Лише натискання **Запустити ПК** запускає гостьову ОС.
+4. Для нового ПК за замовчуванням вибрано **VoxelOS-0.4.img**, **BIOS** і **TCG**. На вже налаштованому ПК перевір вибраний образ. Лише натискання **Запустити ПК** запускає гостьову ОС.
 5. Натисни **F8**, щоб повернутися у світ. ПК працюватиме далі, а його зображення буде видно на моніторі. Натисни ПКМ по ПК, щоб знову ним керувати. Перед виходом зі світу вимкни гостьову ОС.
+
+## Меню запуску та керування
+
+- **M** відкриває список носіїв. Введи частину назви або тип, наприклад `ISO`, потім натисни Enter. **F5** оновлює список.
+- **P** відкриває готові профілі. **VoxelOS** вибирає образ 0.4, BIOS, 1 vCPU та 128 МіБ. Скористайся ним на старому ПК, якщо зберігся вибір попередньої версії. Профілі «Ретро ПК», Linux та UEFI зберігають вибраний носій. Усі профілі використовують TCG, зберігають розмір диска та налаштування мережі.
+- **F7** ховає або повертає верхню панель. **F8** відпускає керування. **F9** відкриває набір із 27 кнопок для передачі клавіш гостьовій системі, зокрема F1–F12 та Ctrl+Alt+Del. У цьому меню Esc повертає до екрана. Кнопка масштабу перемикає вписування та цілочисельне збільшення, коли для нього вистачає місця.
+
+## Копії диска
+
+На вимкненій машині відкрий **Копії диска → Створити копію**. Копії містять системний диск, дані VoxelOS і змінні UEFI, якщо ці файли є. Вони зберігаються локально в `voxelpc/machines/<UUID>/backups/`. Образи для запуску, USB, налаштування обладнання й оперативна пам’ять до них не входять.
+
+Вибери потрібну дату стрілками або коліщатком. Натисни **Відновити** і підтвердь. Мод перевіряє контрольні суми, створює копію поточного стану з позначкою AUTO і потім замінює файли. Потрібно вільне місце для обох копій. Файли, відсутні в старій копії, залишаються на місці. Після перерваної заміни повтори відновлення перед запуском. Старі копії зберігаються, доки ти їх не прибереш сам.
 
 У меню запуску ЛКМ вибирає наступне значення RAM, vCPU, об’єму нового диска або образу, а ПКМ — попереднє. Вибір циклічний.
 
@@ -65,20 +84,25 @@ Minecraft Java Edition 1.20.1 · Forge 47.2 або новіша версія г�
 4. Поверніться до ПК. Перевірте напис LAN та адресу перед запуском. Окрема кнопка «Мережа» керує виходом в інтернет через NAT. Для гри лише по LAN залиште її вимкненою. Запустіть ОС з драйвером Intel E1000 й автоматичним IPv4. У першій гостьовій ОС відкрийте гру для LAN, у другій підключіться до IP першої та порту гри. Дозвольте грі приймати з’єднання у гостьовій ОС, якщо вона запитує. Не відкривайте порти домашнього роутера.
 5. До 16 підключень на роутер, адреси `.10`–`.25`. Кожен роутер має окрему локальну мережу, навіть за однакової назви. Після виходу, вивантаження роутера чи зміни параметрів підключіться повторно перед стартом ПК. З’єднання потребує завантажених чанків. Віртуальний LAN-трафік проходить через сервер Minecraft з обмеженням частоти пакетів, тому в іграх можливі затримки. Грайте тільки з довіреними учасниками.
 
-## VoxelOS 0.3
+## VoxelOS 0.4
 
-Для `VoxelOS-0.3.img` із BIOS і TCG достатньо 1 vCPU та 128 МіБ пам’яті. ОС завантажується з віртуальної дискети. Вона використовує власне 32-бітне ядро, VGA 640×480 (фіксовано), мишу та клавіатуру PS/2. Програми відкриваються з робочого столу, панелі завдань або меню Start. Перетягуйте вікно за заголовок. Кнопки праворуч згортають, розгортають і закривають його. Одночасно видно одне вікно. Нотатки залишаються в пам’яті до перезапуску.
+Для `VoxelOS-0.4.img` із BIOS і TCG достатньо 1 vCPU та 128 МіБ пам’яті. ОС завантажується з віртуальної дискети. Вона використовує власне 32-бітне ядро, VGA 640×480 (фіксовано), мишу та клавіатуру PS/2. Програми відкриваються з робочого столу, панелі завдань або меню Start. Перетягуйте вікно за заголовок. Кнопки праворуч згортають, розгортають і закривають його. Одночасно видно одне вікно. Для перемикання між відкритими програмами натисни **Ctrl+Tab**. У Start можна перемикати денне та нічне тло.
 
 - **F1** — меню Start. **Esc** — сховати меню або згорнути вікно.
 - **F2** — до 10 файлів у корені FAT16 першого IDE-диска (без розділів або первинний розділ MBR), імена 8.3, текстовий перегляд до 10 рядків із першого сектора. Стрілки вгору/вниз перемикають файли. Тільки читання. GPT, ext4, Btrfs та USB не підтримуються. Не форматуйте наявний диск Linux.
 - **F3** — Intel E1000, IPv4 через DHCP, MAC та лічильник пакетів. Для перевірки LAN підключіть дві машини до одного роутера перед запуском і вимкніть NAT. Коли машини одержать адреси `.10` та `.11`, натисніть Enter для ping. Підтримуються ARP й базовий ICMP. Немає TCP, браузера чи підтримки Linux-ігор.
-- **F4** — тимчасові нотатки англійською, 8 рядків. Вміст зникає при вимкненні. VoxelOS 0.3 не записує дані на диск, тому її можна примусово вимкнути через меню живлення VoxelPC.
+- **F4** відкриває нотатник на 9 рядків по 52 символи ASCII. Клацни по рядку або скористайся стрілками для переміщення курсора.
+- **F5** відкриває калькулятор із двома знаками після коми.
+- **F6** відкриває Paint. Полотно має 216×108 пікселів, палітра містить 16 кольорів. ЛКМ малює, ПКМ стирає. **Ctrl+Z** скасовує останню дію або повторює її.
+
+Вбудована VoxelOS 0.4 використовує окремий локальний файл `voxelos-data.raw` на 1 МіБ у папці башти. Нотатки, малюнок і тема зберігаються автоматично. **Ctrl+S** зберігає нотатки або малюнок одразу. Дочекайся підтвердження перед вимкненням. Для перейменованого або зміненого образу це сховище не підключається. Відкривай оригінальний `VoxelOS-0.4.img` через профіль VoxelOS.
+
 
 Вихідні файли містяться в `examples/voxelos`. Для відтворення образу в Windows додайте в PATH NASM і MinGW-w64 з підтримкою `gcc -m32`, `ld.exe -mi386pe` та `objcopy`. Запустіть `examples/voxelos/build.ps1` перед Gradle. `voxelos.asm` — архівна текстова версія 0.1. `tools/check-os.ps1 -Qemu <шлях до qemu-system-x86_64.exe>` створює тестовий FAT16-диск і знімки у `build/os-check`.
 
 ## USB-флешки (бета)
 
-Для роботи з флешкою потрібна гостьова ОС із підтримкою USB-накопичувачів. У VoxelOS 0.3 цієї функції ще немає. Для крафту поклади залізний злиток у центр верхнього ряду, мідний злиток, редстоун і мідний злиток у середній ряд, а чорний барвник у центр нижнього.
+Для роботи з флешкою потрібна гостьова ОС із підтримкою USB-накопичувачів. У VoxelOS 0.4 цієї функції ще немає. Для крафту поклади залізний злиток у центр верхнього ряду, мідний злиток, редстоун і мідний злиток у середній ряд, а чорний барвник у центр нижнього.
 
 1. Тримай нову флешку й натискай Shift + ПКМ у повітрі. Кожен клік подвоює місткість від 4 МіБ до 64 ГіБ, далі знову 4 МіБ.
 2. Натисни флешкою ПКМ по зібраному вимкненому ПК. Перше використання фіксує об’єм. Перевір напис USB і запусти ПК. Без флешки в руці запуск відбувається без USB.
@@ -165,7 +189,7 @@ Minecraft Java Edition 1.20.1 · Forge 47.2 або новіша версія г�
 
 ## Для розробника
 
-Відкрий проєкт із JDK 17. На Windows команда `.\gradlew.bat build` збирає мод у `build/libs` і запускає перевірки RFB, флешок і DHCP. Для збірки з GitHub за замовчуванням потрібен окремий QEMU. Щоб додати його до JAR, скопіюй папку `voxelpc/runtime/` із перевіреного JAR версії 1.7.3 до `src/main/resources/voxelpc/` перед збиранням. Команда `.\gradlew.bat -PtestWorld runGameTestServer` запускає окремі інтеграційні тести Forge. Збирання з `-Psmoke runClient` призначене для розробки й використовує `run-smoke-173`. Налаштування окремого інтеграційного тесту QEMU описані в `VirtualPCTest.java`.
+Відкрий проєкт із JDK 17. У Git немає виконуваних файлів QEMU. Щоб зібрати версію з вбудованим емулятором, спочатку виконай кроки з [інструкції зі збирання](#building-from-source). На Windows команда `gradlew.bat build` збирає мод у `build/libs` і запускає перевірку RFB. Команда `gradlew.bat -PtestWorld runGameTestServer` запускає окремі інтеграційні тести Forge. Збирання з `-Psmoke runClient` призначене для розробки, створює новий тестовий світ у `run-smoke-180` і перевіряє запуск вбудованої ОС. Для розповсюдження збирай звичайною командою без цих прапорців. Налаштування окремого інтеграційного тесту QEMU описані в `VirtualPCTest.java`.
 
 ## Ліцензії та вихідні матеріали
 

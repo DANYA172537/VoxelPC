@@ -13,3 +13,9 @@
 /examples/bootlab/bootlab.bin
 /examples/bootlab/bootlab.img
 /src/main/resources/voxelpc/runtime/
+__pycache__/
+/native/guest/images/
+/examples/voxelos/kernel.o
+/examples/voxelos/kernel.bin
+/examples/voxelos/kernel.pe
+/examples/voxelos/kernel.img

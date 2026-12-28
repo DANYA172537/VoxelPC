@@ -5,5 +5,7 @@ SECTIONS {
   .text : { *(.entry) *(.text*) *(.rdata*) *(.data*) }
   . = 0x18000;
   .bss : { *(.bss*) *(COMMON) }
+  ASSERT(SIZEOF(.text) <= 32768, "Kernel exceeds boot sectors")
+  ASSERT(. <= 0x80000, "Data overlaps protected stack")
   /DISCARD/ : { *(.eh_frame*) *(.comment*) *(.drectve*) *(.reloc*) }
 }

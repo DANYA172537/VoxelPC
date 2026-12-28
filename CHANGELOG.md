@@ -1,3 +1,13 @@
+# VoxelPC 1.8.0 — Alpha
+
+Minecraft Java 1.20.1 · Forge 47.2–47.x · Java 17
+
+- VoxelOS 0.4 ships with a new desktop, a day/night theme, a decimal calculator and a 16-color drawing app. Notes, drawings and the theme can survive shutdown. Each tower gets its own 1 MiB data volume when booting the included 0.4 image.
+- Press M in setup to filter boot media by name or type. P opens four hardware presets. F5 refreshes the list. Existing towers keep their boot selection. Choose the VoxelOS preset to switch to 0.4.
+- Disk tools creates offline backups. Restore checks every incoming file, backs up the current disk and requires confirmation. Keep enough free space for two full copies.
+- F7 hides the toolbar, F8 releases input, F9 sends special keys to the guest. Choose Fit or Pixel scaling. Releasing focus also releases held guest keys and mouse buttons.
+- Keep just the 1.8.0 JAR in mods. Windows x64 includes the portable QEMU runtime. Other client platforms require local QEMU. Back up worlds and the voxelpc folder before updating.
+
 # VoxelPC 1.7.3 — Alpha
 
 Minecraft Java 1.20.1 · Forge 47.2 or later in the 47.x series · Java 17

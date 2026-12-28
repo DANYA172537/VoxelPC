@@ -3,12 +3,12 @@ loaderVersion="[47,48)"
 license="MIT"
 [[mods]]
 modId="voxelpc"
-version="1.7.3"
+version="1.8.0"
 displayName="VoxelPC"
 authors="VoxelPC"
 description='''
 Assemble a PC, select local boot media and interact with a QEMU guest in Minecraft.
-Includes VoxelOS and a portable QEMU 11.2.0 runtime for Windows x64.
+Includes VoxelOS 0.4 with persistent notes and drawings, offline backups and a portable QEMU 11.2.0 runtime for Windows x64.
 QEMU is unpacked locally and runs only after you start the virtual PC.
 '''
 [[dependencies.voxelpc]]

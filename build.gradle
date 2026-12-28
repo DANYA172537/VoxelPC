@@ -1,7 +1,7 @@
 plugins {
     id 'net.minecraftforge.gradle' version '6.0.54'
 }
-version = '1.7.3'
+version = '1.8.0'
 group = 'ua.voxelpc'
 base { archivesName = 'VoxelPC-1.20.1-forge' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
@@ -29,7 +29,7 @@ if (project.hasProperty('testWorld')) {
 if (project.hasProperty('smoke')) {
     sourceSets.main.java.srcDir 'src/smoke/java'
     minecraft.runs.client {
-        workingDirectory project.file('run-smoke-173')
+        workingDirectory project.file('run-smoke-180')
         args '--width', '1120', '--height', '660'
         jvmArgs '-Xmx2304m', '-XX:ActiveProcessorCount=3'
     }
@@ -52,3 +52,21 @@ tasks.register('testDhcp', JavaExec) {
     mainClass = 'ua.voxelpc.DhcpTest'
 }
 check.dependsOn 'testDhcp'
+tasks.register('testDisks', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'ua.voxelpc.client.DiskStoreTest'
+}
+check.dependsOn 'testDisks'
+tasks.register('testGuestViewport', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'ua.voxelpc.client.GuestViewportTest'
+}
+check.dependsOn 'testGuestViewport'
+tasks.register('testBootMenu', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'ua.voxelpc.client.BootMenuTest'
+}
+check.dependsOn 'testBootMenu'
